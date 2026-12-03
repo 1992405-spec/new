@@ -11,11 +11,11 @@ def get(url):
 out = {"KST": today, "day": now.day, "month": now.month}
 try:  # 비트코인 50일선 (업비트 일봉은 09시 KST에 바뀜)
     c = get("https://api.upbit.com/v1/candles/days?market=KRW-BTC&count=60")
-    tday = (now - timedelta(hours=9)).date().isoformat()
+    tday = (now - timedelta(hours=8)).date().isoformat()  # 오전 8~9시엔 9시에 마감되는 어제 캔들(현재가)을 종가로 사용
     cl = [p for _, p in sorted((x["candle_date_time_kst"][:10], float(x["trade_price"])) for x in c if x["candle_date_time_kst"][:10] < tday)]
     m1, m0 = sum(cl[-50:]) / 50, sum(cl[-51:-1]) / 50
     out["btc"] = {"종가": round(cl[-1]), "50일선": round(m1), "차이%": round((cl[-1] / m1 - 1) * 100, 1),
-                  "오늘신호": "보유" if cl[-1] > m1 else "현금", "어제신호": "보유" if cl[-2] > m0 else "현금"}
+                  "오늘신호": "보유" if cl[-1] > m1 else "현금", "어제신호": "보유" if cl[-2] > m0 else "현금", "확정": now.hour >= 9 or now.hour < 8}
 except Exception as e: out["btc"] = {"error": str(e)}
 try:  # ISA: KODEX 미국나스닥100(379810) 70 / ACE KRX금현물(411060) 30, 전일 종가 기준
     def series(code):
